@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hello — Học linh tinh</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <div class="card-header">
+        <span class="badge">Deploy Demo</span>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Đổi giao diện sáng tối">
+          🌙 Tối
+        </button>
+      </div>
+
+      <h1 id="greeting">Xin chào, thế giới! 👋</h1>
+      <p class="subtitle">
+        Đây là project đầu tiên trong repo <strong>Học linh tinh</strong> — dùng để thử nghiệm và tự deploy lên web.
+      </p>
+
+      <form id="name-form" class="input-group">
+        <input
+          id="name-input"
+          type="text"
+          placeholder="Nhập tên của bạn..."
+          maxlength="40"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn primary">Chào mình đi</button>
+      </form>
+
+      <div class="stats">
+        <div class="stat-box">
+          <span class="stat-label">Giờ hiện tại</span>
+          <strong id="clock" class="stat-value">--:--:--</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Số lần bấm thử</span>
+          <strong id="counter" class="stat-value">0</strong>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="count-btn" class="btn secondary" type="button">
+          🎉 Bấm thử (+1)
+        </button>
+        <button id="reset-btn" class="btn ghost" type="button">
+          Đặt lại
+        </button>
+      </div>
+
+      <footer class="footer">
+        Made by
+        <a href="https://github.com/macune" target="_blank" rel="noopener noreferrer">
+          ManhCuong (@macune)
+        </a>
+        ·
+        <a href="https://github.com/macune/Nghich-linh-tinh" target="_blank" rel="noopener noreferrer">
+          GitHub Repo
+        </a>
+      </footer>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
