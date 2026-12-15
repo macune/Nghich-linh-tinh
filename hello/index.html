@@ -16,10 +16,16 @@
         </button>
       </div>
 
-      <h1 id="greeting">Xin chào, thế giới! 👋</h1>
+      <h1 id="greeting">Xin chào! 👋</h1>
       <p class="subtitle">
         Đây là project đầu tiên trong repo <strong>Học linh tinh</strong> — dùng để thử nghiệm và tự deploy lên web.
       </p>
+
+      <div class="time-panel">
+        <span class="time-label">Giờ hiện tại</span>
+        <strong id="clock" class="clock-value">--:--:--</strong>
+        <span id="date" class="date-value">--/--/----</span>
+      </div>
 
       <form id="name-form" class="input-group">
         <input
@@ -32,15 +38,9 @@
         <button type="submit" class="btn primary">Chào mình đi</button>
       </form>
 
-      <div class="stats">
-        <div class="stat-box">
-          <span class="stat-label">Giờ hiện tại</span>
-          <strong id="clock" class="stat-value">--:--:--</strong>
-        </div>
-        <div class="stat-box">
-          <span class="stat-label">Số lần bấm thử</span>
-          <strong id="counter" class="stat-value">0</strong>
-        </div>
+      <div class="counter-bar">
+        <span class="stat-label">Số lần bấm thử</span>
+        <strong id="counter" class="stat-value">0</strong>
       </div>
 
       <div class="actions">

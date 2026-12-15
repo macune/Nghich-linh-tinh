@@ -4,8 +4,8 @@ Project web tĩnh đơn giản (HTML, CSS, JavaScript thuần) để thử chạ
 
 ## ✨ Tính năng nhỏ
 
-- Đổi lời chào theo tên người dùng nhập vào
-- Đồng hồ chạy theo thời gian thực
+- Tự động chào theo thời gian trong ngày (buổi sáng / chiều / tối) và kết hợp với tên người dùng nhập vào
+- Đồng hồ căn giữa hiển thị giờ thời gian thực kèm thứ, ngày tháng năm
 - Bộ đếm số lần bấm thử
 - Chuyển chế độ Sáng / Tối (tự lưu bằng `localStorage`)
 
