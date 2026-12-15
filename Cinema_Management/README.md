@@ -22,8 +22,17 @@ Hệ thống quản lý chuỗi rạp chiếu phim đa chi nhánh, được tác
 ## 🚀 Chạy nhanh bằng Docker Compose
 
 1. Tạo file `.env` từ mẫu [.env.example](./.env.example) và điền ít nhất `POSTGRES_PASSWORD` cùng `JWT_SECRET_KEY`.
-2. Khởi chạy trọn bộ App + PostgreSQL 16 Alpine (lần đầu sẽ tự nạp sẵn dữ liệu mẫu phim, rạp, ghế, suất chiếu và 4 tài khoản `admin` / `manager` / `staff` / `customer`, mật khẩu `123456`):
+2. Khởi chạy trọn bộ App (`cuong-cinema-app`) + PostgreSQL 16 Alpine (`cuong-cinema-db`) + Cloudflare Quick Tunnel (`cuong-cinema-tunnel`):
+   - **Trên VPS (kéo image build sẵn từ GHCR — khuyên dùng, siêu nhẹ):**
+     ```bash
+     docker compose pull && docker compose up -d
+     ```
+   - **Trên máy cá nhân (tự build local):**
+     ```bash
+     docker compose up -d --build
+     ```
+3. Lấy link truy cập public từ Quick Tunnel:
    ```bash
-   docker compose up -d --build
+   docker compose logs tunnel
    ```
-3. Truy cập theo cổng `APP_PORT` trong `.env` (mặc định `http://localhost:8090`).
+   *(Lần khởi chạy đầu sẽ tự nạp sẵn dữ liệu mẫu phim, rạp, ghế, suất chiếu và 4 tài khoản `admin` / `manager` / `staff` / `customer`, mật khẩu `123456`.)*
