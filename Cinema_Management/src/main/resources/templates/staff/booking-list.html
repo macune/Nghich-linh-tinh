@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/layout :: master(
+          title = ~{::title},
+          sidebar = ~{layout/sidebar :: staff-sidebar},
+          content = ~{::#page-content},
+          actorCss = ~{::link},
+          actorJs = ~{}
+      )}">
+<head>
+    <title>Quản lý Đơn Đặt Vé | CineFlow Staff</title>
+    <link rel="stylesheet" th:href="@{/css/staff.css}">
+</head>
+<body>
+
+<div id="page-content" class="container-fluid py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom border-cine">
+        <h4 class="fw-bold mb-0 text-cine-primary">
+            <i class="fa-solid fa-receipt me-2"></i>Quản Lý Đơn Đặt Vé (Staff)
+        </h4>
+        <div th:if="${currentBranch != null}">
+            <span class="badge bg-cine-primary px-3 py-2 fs-6">
+                <i class="fa-solid fa-location-dot me-1"></i>
+                <span th:text="${currentBranch.branchName}">Chi nhánh</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Thông báo kết quả thao tác -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fa-solid fa-circle-check me-2"></i><span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fa-solid fa-triangle-exclamation me-2"></i><span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Khung Tìm kiếm & Lọc -->
+    <div class="card p-3 mb-4 shadow-sm border-cine bg-light">
+        <form th:action="@{/staff/bookings}" method="get" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input type="text" name="keyword" class="form-control" placeholder="Tìm theo mã đơn, tên khách, SĐT, tên phim..." th:value="${keyword}">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="status" class="form-select">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option value="PENDING" th:selected="${status != null and status.name() == 'PENDING'}">Chờ thanh toán</option>
+                    <option value="CONFIRMED" th:selected="${status != null and status.name() == 'CONFIRMED'}">Đã thanh toán (Hoàn tất)</option>
+                    <option value="CANCELLED" th:selected="${status != null and status.name() == 'CANCELLED'}">Đã hủy</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-cine w-100">
+                    <i class="fa-solid fa-filter me-1"></i>Lọc
+                </button>
+                <a th:href="@{/staff/bookings}" class="btn btn-outline-secondary" title="Xóa bộ lọc">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bảng Danh sách Đơn hàng -->
+    <div class="card shadow-sm border-cine overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 text-center">
+                <thead class="table-light border-bottom">
+                <tr>
+                    <th class="py-3">Mã đơn</th>
+                    <th>Người đặt</th>
+                    <th>Phim / Nội dung</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(bookings)}">
+                    <td colspan="6" class="text-muted py-4">Không tìm thấy đơn hàng nào thuộc chi nhánh hiện tại.</td>
+                </tr>
+                <tr th:each="b : ${bookings}">
+                    <td class="fw-bold">#<span th:text="${b.bookingId}"></span></td>
+                    <td th:text="${b.customerName != null ? b.customerName : 'Khách lẻ'}"></td>
+                    <td class="fw-semibold text-cine-primary" th:text="${b.movieTitle}"></td>
+                    <td class="fw-bold text-danger" th:text="${#numbers.formatDecimal(b.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                    <td>
+                        <span th:if="${b.status.name() == 'PENDING'}" class="badge bg-warning text-dark px-3 py-2">Chờ thanh toán</span>
+                        <span th:if="${b.status.name() == 'CONFIRMED'}" class="badge bg-success px-3 py-2">Đã thanh toán</span>
+                        <span th:if="${b.status.name() == 'CANCELLED'}" class="badge bg-danger px-3 py-2">Đã hủy</span>
+                    </td>
+                    <td>
+                        <div class="d-flex justify-content-center gap-2">
+                            <a th:href="@{/staff/bookings/{id}(id=${b.bookingId})}" class="btn btn-sm btn-outline-primary px-3">
+                                <i class="fa-regular fa-eye me-1"></i>Chi tiết
+                            </a>
+
+                            <!-- NẾU ĐƠN PENDING -> Cho phép Xem lại đơn HOẶC Xóa rác -->
+                            <th:block th:if="${b.status.name() == 'PENDING'}">
+                                <a th:href="@{/booking/review(bookingId=${b.bookingId})}" class="btn btn-sm btn-cine px-3">
+                                    <i class="fa-solid fa-file-invoice me-1"></i>Xem lại
+                                </a>
+                                <form th:action="@{/staff/bookings/{id}/hard-delete(id=${b.bookingId})}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bạn có chắc muốn xóa cứng đơn hàng chờ thanh toán này không?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger px-3">
+                                        <i class="fa-solid fa-trash me-1"></i>Xóa
+                                    </button>
+                                </form>
+                            </th:block>
+
+                            <!-- NẾU ĐƠN ĐÃ CONFIRMED -> Cho phép Hủy vé hợp lệ -->
+                            <th:block th:if="${b.status.name() == 'CONFIRMED'}">
+                                <form th:action="@{/staff/bookings/{id}/cancel-confirmed(id=${b.bookingId})}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bạn có chắc muốn hủy đơn đặt vé này?\n- Ghế sẽ được giải phóng\n- Đồ ăn & Thức uống hoàn lại kho\n- Doanh thu sẽ bị trừ');">
+                                    <button type="submit" class="btn btn-sm btn-danger px-3">
+                                        <i class="fa-solid fa-ban me-1"></i>Hủy vé
+                                    </button>
+                                </form>
+                            </th:block>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

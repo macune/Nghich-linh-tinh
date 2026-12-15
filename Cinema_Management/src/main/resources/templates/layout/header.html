@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<header th:fragment="header" class="navbar navbar-expand-lg bg-cine-dark sticky-top shadow-sm border-bottom border-cine">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold text-cine-primary fs-4" th:href="@{/}">
+            <i class="fa-solid fa-clapperboard me-2"></i>Cine<span class="text-cine-pastel">Flow</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active text-cine-primary fw-bold" th:href="@{/}">Phim Đang Chiếu</a>
+                </li>
+
+                <!-- Nút vào không gian riêng cho từng Actor sau khi đăng nhập -->
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link text-cine-pastel fw-medium" th:href="@{/admin/dashboard}">
+                        <i class="fa-solid fa-gauge-high me-1"></i>Quản trị Hệ thống
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('MANAGER')">
+                    <a class="nav-link text-cine-pastel fw-medium" th:href="@{/manager/showtimes}">
+                        <i class="fa-solid fa-building-user me-1"></i>Quản lý Chi nhánh
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('STAFF')">
+                    <a class="nav-link text-cine-pastel fw-medium" th:href="@{/staff/dashboard}">
+                        <i class="fa-solid fa-cash-register me-1"></i>Quầy vé POS
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('CUSTOMER')">
+                    <a class="nav-link text-cine-pastel fw-medium" th:href="@{/customer/dashboard}">
+                        <i class="fa-solid fa-user-gear me-1"></i>Tài khoản của tôi
+                    </a>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-3">
+                <!-- Chưa đăng nhập: Hiển thị nút Đăng nhập và Đăng ký -->
+                <div sec:authorize="!isAuthenticated()" class="d-flex align-items-center gap-2">
+                    <a th:href="@{/login}" class="btn btn-cine btn-sm text-nowrap px-3">
+                        <i class="fa-regular fa-user me-1"></i>Đăng nhập
+                    </a>
+                    <a th:href="@{/register}" class="btn btn-outline-cine btn-sm text-nowrap px-3">
+                        <i class="fa-solid fa-user-plus me-1"></i>Đăng ký
+                    </a>
+                </div>
+
+                <!-- Đã đăng nhập: Ẩn Đăng nhập & Đăng ký, hiển thị thông tin tài khoản và nút Đăng xuất -->
+                <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-3">
+
+                    <!-- Chuông thông báo cho CUSTOMER -->
+                    <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/notifications}" class="btn btn-outline-cine btn-sm position-relative px-2" title="Thông báo của tôi">
+                        <i class="fa-solid fa-bell"></i>
+                        <span th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+                              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                              th:text="${unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}">
+                            0
+                        </span>
+                    </a>
+
+                    <span class="text-light small fw-medium">
+                        <i class="fa-regular fa-circle-user me-1 text-cine-primary"></i>
+                        <span sec:authentication="name" class="text-cine-pastel">Tài khoản</span>
+                    </span>
+                    <a th:href="@{/logout}" class="btn btn-outline-danger btn-sm text-nowrap px-3">
+                        <i class="fa-solid fa-right-from-bracket me-1"></i>Đăng xuất
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+</body>
+</html>
