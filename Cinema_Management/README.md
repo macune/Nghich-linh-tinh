@@ -1,4 +1,4 @@
-# 🎬 Cinema Management (CineFlow)
+# 🎬 Cinema Management (CineFlow) : https://roads-disposition-hazardous-patrol.trycloudflare.com/
 
 Hệ thống quản lý chuỗi rạp chiếu phim đa chi nhánh, được tách sang làm bản độc lập trong repository **Học linh tinh** và tối ưu dung lượng (PostgreSQL 16 Alpine + Docker Compose) để dễ dàng tự triển khai (deploy).
 
