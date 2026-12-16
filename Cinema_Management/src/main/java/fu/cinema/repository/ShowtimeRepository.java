@@ -20,15 +20,15 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Long> {
     @Query(value = """
         SELECT s FROM Showtime s
         WHERE s.movie.movieId = :movieId
-          AND (:branchId IS NULL OR s.hall.branch.branchId = :branchId)
-          AND (:startTime IS NULL OR s.startTime >= :startTime)
-          AND (:endTime IS NULL OR s.startTime < :endTime)
+          AND s.hall.branch.branchId = COALESCE(:branchId, s.hall.branch.branchId)
+          AND s.startTime >= COALESCE(:startTime, s.startTime)
+          AND s.startTime < COALESCE(:endTime, {ts '9999-12-31 23:59:59'})
         """, countQuery = """
         SELECT COUNT(s) FROM Showtime s
         WHERE s.movie.movieId = :movieId
-          AND (:branchId IS NULL OR s.hall.branch.branchId = :branchId)
-          AND (:startTime IS NULL OR s.startTime >= :startTime)
-          AND (:endTime IS NULL OR s.startTime < :endTime)
+          AND s.hall.branch.branchId = COALESCE(:branchId, s.hall.branch.branchId)
+          AND s.startTime >= COALESCE(:startTime, s.startTime)
+          AND s.startTime < COALESCE(:endTime, {ts '9999-12-31 23:59:59'})
         """)
     Page<Showtime> findShowtimesForRevenueReport(
             @Param("movieId") Long movieId,
@@ -43,23 +43,23 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Long> {
         JOIN FETCH s.hall h
         JOIN FETCH s.movie m
         WHERE h.branch.branchId = :branchId
-          AND (:hallId IS NULL OR h.hallId = :hallId)
-          AND (:status IS NULL OR s.status = :status)
-          AND (:startDate IS NULL OR s.startTime >= :startDate)
-          AND (:endDate IS NULL OR s.startTime < :endDate)
-          AND (:month IS NULL OR MONTH(s.startTime) = :month)
-          AND (:year IS NULL OR YEAR(s.startTime) = :year)
+          AND h.hallId = COALESCE(:hallId, h.hallId)
+          AND s.status = COALESCE(:status, s.status)
+          AND s.startTime >= COALESCE(:startDate, s.startTime)
+          AND s.startTime < COALESCE(:endDate, {ts '9999-12-31 23:59:59'})
+          AND MONTH(s.startTime) = COALESCE(:month, MONTH(s.startTime))
+          AND YEAR(s.startTime) = COALESCE(:year, YEAR(s.startTime))
         ORDER BY s.startTime DESC
         """, countQuery = """
         SELECT COUNT(s) FROM Showtime s
         JOIN s.hall h
         WHERE h.branch.branchId = :branchId
-          AND (:hallId IS NULL OR h.hallId = :hallId)
-          AND (:status IS NULL OR s.status = :status)
-          AND (:startDate IS NULL OR s.startTime >= :startDate)
-          AND (:endDate IS NULL OR s.startTime < :endDate)
-          AND (:month IS NULL OR MONTH(s.startTime) = :month)
-          AND (:year IS NULL OR YEAR(s.startTime) = :year)
+          AND h.hallId = COALESCE(:hallId, h.hallId)
+          AND s.status = COALESCE(:status, s.status)
+          AND s.startTime >= COALESCE(:startDate, s.startTime)
+          AND s.startTime < COALESCE(:endDate, {ts '9999-12-31 23:59:59'})
+          AND MONTH(s.startTime) = COALESCE(:month, MONTH(s.startTime))
+          AND YEAR(s.startTime) = COALESCE(:year, YEAR(s.startTime))
         """)
     Page<Showtime> findShowtimesForManagerSchedule(
             @Param("branchId") Long branchId,
@@ -93,7 +93,7 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Long> {
 
     @Query("SELECT s FROM Showtime s " +
             "WHERE s.movie.movieId = :movieId " +
-            "AND (:branchId IS NULL OR s.hall.branch.branchId = :branchId) " +
+            "AND s.hall.branch.branchId = COALESCE(:branchId, s.hall.branch.branchId) " +
             "AND s.startTime >= :now " +
             "ORDER BY s.startTime ASC")
     List<Showtime> findAvailableShowtimes(
@@ -114,13 +114,14 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Long> {
             LocalDateTime end,
             ShowtimeStatus status
     );
+
     @Modifying
     @Query("""
-    UPDATE Showtime s
-    SET s.status = :completed
-    WHERE s.status IN (:scheduled, :showing)
-    AND s.endTime <= :now
-""")
+        UPDATE Showtime s
+        SET s.status = :completed
+        WHERE s.status IN (:scheduled, :showing)
+        AND s.endTime <= :now
+        """)
     int updateCompletedShowtimes(
             @Param("now") LocalDateTime now,
             @Param("scheduled") ShowtimeStatus scheduled,
@@ -130,12 +131,12 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Long> {
 
     @Modifying
     @Query("""
-    UPDATE Showtime s
-    SET s.status = :showing
-    WHERE s.status = :scheduled
-    AND s.startTime <= :now
-    AND s.endTime > :now
-""")
+        UPDATE Showtime s
+        SET s.status = :showing
+        WHERE s.status = :scheduled
+        AND s.startTime <= :now
+        AND s.endTime > :now
+        """)
     int updateShowingShowtimes(
             @Param("now") LocalDateTime now,
             @Param("scheduled") ShowtimeStatus scheduled,

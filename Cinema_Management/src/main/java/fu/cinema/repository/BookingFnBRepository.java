@@ -25,7 +25,7 @@ public interface BookingFnBRepository extends JpaRepository<BookingFnB, Long> {
         WHERE bf.fnbItem.itemId = :itemId
           AND p.status = :status
           AND (
-              :branchId IS NULL
+              COALESCE(:branchId, -1L) = -1L
               OR EXISTS (
                   SELECT 1 FROM Ticket tk
                   JOIN tk.showtime s
@@ -34,20 +34,19 @@ public interface BookingFnBRepository extends JpaRepository<BookingFnB, Long> {
               )
               OR (b.account.staff.branch.branchId = :branchId)
           )
-          AND (:paymentMethod IS NULL OR p.paymentMethod = :paymentMethod)
+          AND p.paymentMethod = COALESCE(:paymentMethod, p.paymentMethod)
           AND (
-              (:startTime IS NULL AND :endTime IS NULL)
-              OR EXISTS (
+              EXISTS (
                   SELECT 1 FROM Ticket tk
                   JOIN tk.showtime st
                   WHERE tk.booking = b
-                    AND (:startTime IS NULL OR st.startTime >= :startTime)
-                    AND (:endTime IS NULL OR st.startTime < :endTime)
+                    AND st.startTime >= COALESCE(:startTime, st.startTime)
+                    AND st.startTime < COALESCE(:endTime, {ts '9999-12-31 23:59:59'})
               )
               OR (
                   NOT EXISTS (SELECT 1 FROM Ticket tk2 WHERE tk2.booking = b)
-                  AND (:startTime IS NULL OR p.transactionTime >= :startTime)
-                  AND (:endTime IS NULL OR p.transactionTime < :endTime)
+                  AND p.transactionTime >= COALESCE(:startTime, p.transactionTime)
+                  AND p.transactionTime < COALESCE(:endTime, {ts '9999-12-31 23:59:59'})
               )
           )
         """, countQuery = """
@@ -57,7 +56,7 @@ public interface BookingFnBRepository extends JpaRepository<BookingFnB, Long> {
         WHERE bf.fnbItem.itemId = :itemId
           AND p.status = :status
           AND (
-              :branchId IS NULL
+              COALESCE(:branchId, -1L) = -1L
               OR EXISTS (
                   SELECT 1 FROM Ticket tk
                   JOIN tk.showtime s
@@ -66,20 +65,19 @@ public interface BookingFnBRepository extends JpaRepository<BookingFnB, Long> {
               )
               OR (b.account.staff.branch.branchId = :branchId)
           )
-          AND (:paymentMethod IS NULL OR p.paymentMethod = :paymentMethod)
+          AND p.paymentMethod = COALESCE(:paymentMethod, p.paymentMethod)
           AND (
-              (:startTime IS NULL AND :endTime IS NULL)
-              OR EXISTS (
+              EXISTS (
                   SELECT 1 FROM Ticket tk
                   JOIN tk.showtime st
                   WHERE tk.booking = b
-                    AND (:startTime IS NULL OR st.startTime >= :startTime)
-                    AND (:endTime IS NULL OR st.startTime < :endTime)
+                    AND st.startTime >= COALESCE(:startTime, st.startTime)
+                    AND st.startTime < COALESCE(:endTime, {ts '9999-12-31 23:59:59'})
               )
               OR (
                   NOT EXISTS (SELECT 1 FROM Ticket tk2 WHERE tk2.booking = b)
-                  AND (:startTime IS NULL OR p.transactionTime >= :startTime)
-                  AND (:endTime IS NULL OR p.transactionTime < :endTime)
+                  AND p.transactionTime >= COALESCE(:startTime, p.transactionTime)
+                  AND p.transactionTime < COALESCE(:endTime, {ts '9999-12-31 23:59:59'})
               )
           )
         """)

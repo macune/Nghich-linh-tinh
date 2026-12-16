@@ -1,4 +1,3 @@
-
 package fu.cinema.repository;
 
 import fu.cinema.entity.Payment;
@@ -27,9 +26,9 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
               SELECT 1 FROM Ticket t
               WHERE t.booking = b AND t.showtime.showtimeId = :showtimeId
           )
-          AND (:paymentMethod IS NULL OR p.paymentMethod = :paymentMethod)
-          AND (:startTime IS NULL OR p.transactionTime >= :startTime)
-          AND (:endTime IS NULL OR p.transactionTime < :endTime)
+          AND p.paymentMethod = COALESCE(:paymentMethod, p.paymentMethod)
+          AND p.transactionTime >= COALESCE(:startTime, p.transactionTime)
+          AND p.transactionTime < COALESCE(:endTime, {ts '9999-12-31 23:59:59'})
         ORDER BY p.transactionTime DESC
         """, countQuery = """
         SELECT COUNT(p)
@@ -40,9 +39,9 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
               SELECT 1 FROM Ticket t
               WHERE t.booking = b AND t.showtime.showtimeId = :showtimeId
           )
-          AND (:paymentMethod IS NULL OR p.paymentMethod = :paymentMethod)
-          AND (:startTime IS NULL OR p.transactionTime >= :startTime)
-          AND (:endTime IS NULL OR p.transactionTime < :endTime)
+          AND p.paymentMethod = COALESCE(:paymentMethod, p.paymentMethod)
+          AND p.transactionTime >= COALESCE(:startTime, p.transactionTime)
+          AND p.transactionTime < COALESCE(:endTime, {ts '9999-12-31 23:59:59'})
         """)
     Page<Payment> findPaymentsByShowtime(
             @Param("showtimeId") Long showtimeId,
@@ -62,9 +61,9 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
               SELECT 1 FROM Ticket t
               WHERE t.booking = b AND t.showtime.showtimeId = :showtimeId
           )
-          AND (:paymentMethod IS NULL OR p.paymentMethod = :paymentMethod)
-          AND (:startTime IS NULL OR p.transactionTime >= :startTime)
-          AND (:endTime IS NULL OR p.transactionTime < :endTime)
+          AND p.paymentMethod = COALESCE(:paymentMethod, p.paymentMethod)
+          AND p.transactionTime >= COALESCE(:startTime, p.transactionTime)
+          AND p.transactionTime < COALESCE(:endTime, {ts '9999-12-31 23:59:59'})
         ORDER BY p.transactionTime DESC
         """)
     List<Payment> findAllPaymentsByShowtime(
@@ -89,11 +88,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
               h.branch.branchId = :branchId
               OR (t IS NULL AND st.branch.branchId = :branchId)
           )
-          AND (
-              (:startTime IS NULL AND :endTime IS NULL)
-              OR (s IS NOT NULL AND (:startTime IS NULL OR s.startTime >= :startTime) AND (:endTime IS NULL OR s.startTime < :endTime))
-              OR (t IS NULL AND (:startTime IS NULL OR p.transactionTime >= :startTime) AND (:endTime IS NULL OR p.transactionTime < :endTime))
-          )
+          AND COALESCE(s.startTime, p.transactionTime) >= COALESCE(:startTime, COALESCE(s.startTime, p.transactionTime))
+          AND COALESCE(s.startTime, p.transactionTime) < COALESCE(:endTime, {ts '9999-12-31 23:59:59'})
         ORDER BY p.transactionTime DESC
         """)
     List<Payment> findSuccessfulPaymentsByBranchAndTime(
@@ -104,24 +100,24 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     );
 
     @Query("""
-    SELECT DISTINCT p
-    FROM Payment p
-    JOIN p.booking b
-    LEFT JOIN b.tickets t
-    LEFT JOIN t.showtime s
-    LEFT JOIN s.hall h
-    LEFT JOIN b.account a
-    LEFT JOIN a.staff st
-    WHERE p.status = :status
-      AND (
-          :branchId IS NULL
-          OR h.branch.branchId = :branchId
-          OR (t IS NULL AND st.branch.branchId = :branchId)
-      )
-      AND (:startTime IS NULL OR p.transactionTime >= :startTime)
-      AND (:endTime IS NULL OR p.transactionTime < :endTime)
-    ORDER BY p.transactionTime DESC
-    """)
+        SELECT DISTINCT p
+        FROM Payment p
+        JOIN p.booking b
+        LEFT JOIN b.tickets t
+        LEFT JOIN t.showtime s
+        LEFT JOIN s.hall h
+        LEFT JOIN b.account a
+        LEFT JOIN a.staff st
+        WHERE p.status = :status
+          AND (
+              COALESCE(:branchId, -1L) = -1L
+              OR h.branch.branchId = :branchId
+              OR (t IS NULL AND st.branch.branchId = :branchId)
+          )
+          AND p.transactionTime >= COALESCE(:startTime, p.transactionTime)
+          AND p.transactionTime < COALESCE(:endTime, {ts '9999-12-31 23:59:59'})
+        ORDER BY p.transactionTime DESC
+        """)
     List<Payment> findSuccessfulPaymentsForAdmin(
             @Param("branchId") Long branchId,
             @Param("status") PaymentStatus status,

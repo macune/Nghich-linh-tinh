@@ -21,12 +21,12 @@ public interface MovieRepository extends JpaRepository<Movie, Long> {
 
     @Query(value = """
         SELECT m FROM Movie m
-        WHERE (:status IS NULL OR m.status = :status)
-          AND (:movieName IS NULL OR LOWER(m.title) LIKE LOWER(CONCAT('%', :movieName, '%')))
+        WHERE m.status = COALESCE(:status, m.status)
+          AND LOWER(m.title) LIKE LOWER(CONCAT('%', COALESCE(:movieName, ''), '%'))
         """, countQuery = """
         SELECT COUNT(m) FROM Movie m
-        WHERE (:status IS NULL OR m.status = :status)
-          AND (:movieName IS NULL OR LOWER(m.title) LIKE LOWER(CONCAT('%', :movieName, '%')))
+        WHERE m.status = COALESCE(:status, m.status)
+          AND LOWER(m.title) LIKE LOWER(CONCAT('%', COALESCE(:movieName, ''), '%'))
         """)
     Page<Movie> findMoviesForRevenueReport(
             @Param("status") MovieStatus status,
