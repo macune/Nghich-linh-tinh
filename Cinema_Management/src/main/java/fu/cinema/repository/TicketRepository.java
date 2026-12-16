@@ -42,15 +42,15 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     long countByBooking_Account_UsernameAndBooking_StatusAndStatusInAndShowtime_StartTimeAfter(String username, BookingStatus bookingStatus, Collection<TicketStatus> statuses, LocalDateTime now);
 
     @Query("""
-    SELECT t FROM Ticket t
-    WHERE t.booking.account.username = :username
-      AND t.status <> :excludedStatus
-      AND (:showFrom IS NULL OR t.showtime.startTime >= :showFrom)
-      AND (:showTo IS NULL OR t.showtime.startTime < :showTo)
-      AND (:bookingFrom IS NULL OR t.booking.bookingTime >= :bookingFrom)
-      AND (:bookingTo IS NULL OR t.booking.bookingTime < :bookingTo)
-    ORDER BY t.booking.bookingTime DESC
-    """)
+        SELECT t FROM Ticket t
+        WHERE t.booking.account.username = :username
+          AND t.status <> :excludedStatus
+          AND t.showtime.startTime >= COALESCE(:showFrom, t.showtime.startTime)
+          AND t.showtime.startTime < COALESCE(:showTo, {ts '9999-12-31 23:59:59'})
+          AND t.booking.bookingTime >= COALESCE(:bookingFrom, t.booking.bookingTime)
+          AND t.booking.bookingTime < COALESCE(:bookingTo, {ts '9999-12-31 23:59:59'})
+        ORDER BY t.booking.bookingTime DESC
+        """)
     Page<Ticket> searchCustomerTickets(
             @Param("username") String username,
             @Param("excludedStatus") TicketStatus excludedStatus,
@@ -62,13 +62,13 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     );
 
     @Query("""
-    SELECT t.showtime.movie.movieId, COUNT(t.ticketId) FROM Ticket t
-    WHERE t.booking.status = :bookingStatus
-      AND t.status IN :ticketStatuses
-      AND t.showtime.movie.status = :movieStatus
-    GROUP BY t.showtime.movie.movieId
-    ORDER BY COUNT(t.ticketId) DESC
-    """)
+        SELECT t.showtime.movie.movieId, COUNT(t.ticketId) FROM Ticket t
+        WHERE t.booking.status = :bookingStatus
+          AND t.status IN :ticketStatuses
+          AND t.showtime.movie.status = :movieStatus
+        GROUP BY t.showtime.movie.movieId
+        ORDER BY COUNT(t.ticketId) DESC
+        """)
     List<Object[]> findTopMoviesByBookingCount(
             @Param("bookingStatus") BookingStatus bookingStatus,
             @Param("ticketStatuses") Collection<TicketStatus> ticketStatuses,
