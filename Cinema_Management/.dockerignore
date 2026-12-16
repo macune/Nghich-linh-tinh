@@ -8,3 +8,4 @@ target/
 *.log
 database/
 README.md
+auto-deploy.sh
