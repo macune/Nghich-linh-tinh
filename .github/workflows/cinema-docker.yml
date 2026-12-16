@@ -5,8 +5,14 @@ on:
     branches:
       - main
     paths:
-      - "Cinema_Management/**"
+      - "Cinema_Management/src/**"
+      - "Cinema_Management/pom.xml"
+      - "Cinema_Management/Dockerfile"
+      - "Cinema_Management/.dockerignore"
+      - "Cinema_Management/mvnw"
+      - "Cinema_Management/.mvn/**"
       - ".github/workflows/cinema-docker.yml"
+      
   workflow_dispatch:
 
 permissions:
