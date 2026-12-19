@@ -63,6 +63,12 @@ services:
       VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
       VNPAY_PAY_URL: ${VNPAY_PAY_URL:-https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
       VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-${APP_BASE_URL:-http://localhost:8090}/payment/vnpay-return}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     mem_limit: 384m
     logging:
       driver: "json-file"
@@ -75,7 +81,8 @@ services:
     container_name: cuong-cinema-tunnel
     restart: unless-stopped
     depends_on:
-      - app
+      app:
+        condition: service_healthy
     # Quick Tunnel (tự tạo link https://*.trycloudflare.com, không cần token)
     # Nếu dùng Named Tunnel có domain riêng, đổi dòng command bên dưới thành:
     # command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}

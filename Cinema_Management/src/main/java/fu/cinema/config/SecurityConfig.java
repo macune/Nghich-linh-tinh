@@ -64,10 +64,11 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authenticationProvider(authenticationProvider())
                 .authorizeHttpRequests(auth -> auth
-                        // 1. ACTOR GUEST / PUBLIC (Trang chủ, Auth, Báo lỗi, Static resources)
+                        // 1. ACTOR GUEST / PUBLIC (Trang chủ, Auth, Báo lỗi, Static resources, Healthcheck)
                         .requestMatchers(
                                 "/", "/home","/movie-detail/**", "/login", "/register", "/logout", "/verify-email", "/access-denied",
-                                "/css/**", "/js/**", "/vendor/**", "/images/**", "/error", "/forgot-password", "/reset-password"
+                                "/css/**", "/js/**", "/vendor/**", "/images/**", "/error", "/forgot-password", "/reset-password",
+                                "/actuator/health", "/actuator/health/**"
                         ).permitAll()
 
                         // 2. ACTOR SYSTEM ADMIN (Quản trị hệ thống, Chi nhánh, Kho phim hệ thống)
