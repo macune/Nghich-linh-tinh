@@ -9,6 +9,7 @@ on:
       - "Cinema_Management/pom.xml"
       - "Cinema_Management/Dockerfile"
       - "Cinema_Management/.dockerignore"
+      - "Cinema_Management/docker-compose.yml"
       - "Cinema_Management/mvnw"
       - "Cinema_Management/.mvn/**"
       - ".github/workflows/cinema-docker.yml"
@@ -20,10 +21,16 @@ on:
       - "Cinema_Management/pom.xml"
       - "Cinema_Management/Dockerfile"
       - "Cinema_Management/.dockerignore"
+      - "Cinema_Management/docker-compose.yml"
       - "Cinema_Management/mvnw"
       - "Cinema_Management/.mvn/**"
       - ".github/workflows/cinema-docker.yml"
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Deploy lên VPS sau khi build?"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -83,3 +90,36 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build-and-push
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && inputs.deploy == true)
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync docker-compose.yml to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          port: ${{ secrets.VPS_PORT }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: "Cinema_Management/docker-compose.yml"
+          target: "/home/masterz/cuongnm-intern/Nghich-linh-tinh"
+
+      - name: Deploy new image on VPS
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          port: ${{ secrets.VPS_PORT }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            cd /home/masterz/cuongnm-intern/Nghich-linh-tinh/Cinema_Management
+            docker compose pull app
+            docker compose up -d
+            docker image prune -f
